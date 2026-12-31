@@ -28,7 +28,7 @@ from .kinds import kinds_of
 from .matching import check_when, fields_of, match
 from .output import DIRECT_RULES, QUIC_DOMAINS, SNIFFING
 from .profiles import NAME_RE, Profile, profile_dir
-from .panel import PanelError, fetch_panel
+from .panel import PanelError, fetch_panel, fixed_raw_url, query_token_url, raw_upstream_url, valid_query_token
 
 # fields whose real values from the sample are offered as suggestions in the condition editor
 SUGGEST_FIELDS = ("protocol", "security", "network", "flag", "port", "sni", "host")
@@ -148,12 +148,16 @@ def run_checks(prof, conf, clean, problems, subid, secure_request):
     else:
         out.append(_check("panel_url", "ok", "The panel address is set."))
         try:
+            if panel["source"] == "raw":
+                address = raw_upstream_url(panel)
             r = requests.get(address.replace("{id}", ""), headers=panel["headers"], timeout=min(float(panel["timeout"]), 8),
                              verify=panel["verify_tls"])
             if r.status_code >= 500:
                 out.append(_check("panel_reach", "warn", "The panel answered with an error (HTTP %d)." % r.status_code, code=r.status_code))
             else:
                 out.append(_check("panel_reach", "ok", "The panel is reachable (HTTP %d)." % r.status_code, code=r.status_code))
+        except PanelError as e:
+            out.append(_check("panel_reach", "fail", e.message))
         except requests.exceptions.SSLError:
             out.append(_check("panel_reach", "fail", "Reached the panel but its TLS certificate is not trusted. "
                               "Fix the certificate or turn off 'Verify TLS certificate'.", kind="tls"))
@@ -441,15 +445,19 @@ def register(app, store):
     def sample(conf, sess):
         data = body()
         subid = data.get("subid")
-        if not isinstance(subid, str) or not subid:
-            return reply({"error": "enter a subscription id"}, 400)
         panel = conf["panel"]
         cand = candidate(data)
         if cand is not None:
             panel = normalize(cand)[0]["panel"]
+        fixed = panel["source"] == "raw" and fixed_raw_url(panel)
+        if not fixed and (not isinstance(subid, str) or not subid):
+            return reply({"error": "enter a subscription id"}, 400)
         import re
-        if not re.search(conf["server"]["subid_regex"], subid):
+        query_source = query_token_url(panel, "raw_url" if panel["source"] == "raw" else "url")
+        if not fixed and not (valid_query_token(subid) if query_source else re.search(conf["server"]["subid_regex"], subid)):
             return reply({"error": "this id does not match server.subid_regex"}, 400)
+        if fixed:
+            subid = panel["raw_url_local_token"]
         try:
             _, configs, _ = fetch_panel(panel, subid)
         except PanelError as e:
@@ -497,11 +505,18 @@ def register(app, store):
         cand = candidate(body())
         if cand is None:
             return reply({"error": "config must be an object"}, 400)
-        _, problems = normalize(cand)
+        clean, problems = normalize(cand)
         errors, warnings = split_problems(problems)
         if errors:
             return reply({"errors": errors, "warnings": warnings}, 400)
         merged = dict(cand)
+        if isinstance(merged.get("panel"), dict):
+            for key in ("url", "raw_url"):
+                if query_token_url(clean["panel"], key):
+                    merged["panel"][key] = clean["panel"][key]
+                    if key == "raw_url":
+                        for old in ("raw_url_upstream_token", "raw_url_local_token", "raw_url_append_id"):
+                            merged["panel"].pop(old, None)
         existing_admin = _read_raw(cur().store.path).get("admin")
         if existing_admin is not None:
             merged["admin"] = existing_admin           # the panel never edits (or reveals) its own login settings
@@ -528,6 +543,9 @@ def register(app, store):
             new.pop("admin", None)
             if isinstance(new.get("server"), dict):
                 new["server"].pop("hosts", None)
+            if isinstance(new.get("panel"), dict):
+                new["panel"].pop("raw_url_local_token", None)
+                new["panel"].pop("raw_url_upstream_token", None)
             new.pop("accounts", None)               # accounts hold secrets of that panel's users: never copied
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)

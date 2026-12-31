@@ -1,9 +1,67 @@
 """Fetching a user's subscription from the panel (shared by the public route and the admin preview)."""
 import sys
+import re
+from secrets import compare_digest
 
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlsplit, urlunsplit
 
 import requests
+
+
+LOCAL_TOKEN = re.compile(r"[A-Za-z0-9_-]{22,64}")
+
+
+def fixed_raw_url(panel):
+    url = panel.get("raw_url") or ""
+    return bool(url and "{id}" not in url and panel.get("raw_url_append_id") is False)
+
+
+def token_url_template(url):
+    """Replace a pasted token value without rewriting other query parameters."""
+    try:
+        parts = urlsplit(url)
+        query = parts.query.split("&")
+        indexes = [i for i, part in enumerate(query)
+                   if any(key == "token" for key, _ in parse_qsl(part, keep_blank_values=True))]
+        if not indexes:
+            return url
+        if len(indexes) != 1:
+            return ""
+        i = indexes[0]
+        if "{id}" in url.replace(query[i], "", 1):
+            return ""
+        query[i] = query[i].partition("=")[0] + "={id}"
+        return urlunsplit(parts._replace(query="&".join(query)))
+    except ValueError:
+        return url
+
+
+def query_token_url(panel, key="raw_url"):
+    try:
+        return ("token", "{id}") in parse_qsl(urlsplit(panel.get(key) or "").query)
+    except ValueError:
+        return False
+
+
+def valid_query_token(token):
+    return 0 < len(token) <= 2048 and all(c.isprintable() and not c.isspace() for c in token)
+
+
+def accepts_raw_token(panel, token):
+    expected = panel.get("raw_url_local_token", "")
+    return bool(LOCAL_TOKEN.fullmatch(expected) and LOCAL_TOKEN.fullmatch(token)
+                and compare_digest(expected, token))
+
+
+def raw_upstream_url(panel):
+    """Resolve the stored token in a raw URL template without adding the local ID."""
+    url = panel.get("raw_url") or ""
+    if "{token}" not in url:
+        return url
+    token = panel.get("raw_url_upstream_token")
+    if not token:
+        raise PanelError("the upstream token is not set", 503)
+    return url.replace("{token}", quote(token, safe=""))
 
 
 class PanelError(Exception):
@@ -12,18 +70,22 @@ class PanelError(Exception):
         self.message, self.status = message, status
 
 
-def with_id(url, subid):
-    """The panel address for this id: "{id}" in the address is replaced by it, otherwise it is appended."""
+def with_id(url, subid, append=True):
+    """Replace {id}; otherwise append the id unless this is a complete fixed URL."""
     if "{id}" in url:
         return url.replace("{id}", quote(subid, safe=""))
-    return (url if url.endswith("/") else url + "/") + subid
+    if not append:
+        return url
+    parts = urlsplit(url)
+    path = parts.path.rstrip("/") + "/" + subid
+    return urlunsplit(parts._replace(path=path))
 
 
-def fetch_raw(url, panel, subid):
+def fetch_raw(url, panel, subid, append_id=True):
     """The panel's reply for this id at `url` (any format) -> requests.Response. Raises PanelError. Never prints the URL."""
     if not url:
         raise PanelError("not found", 404)
-    target = with_id(url, subid)
+    target = with_id(url, subid, append=append_id)
     try:
         r = requests.get(target, headers=panel["headers"], timeout=panel["timeout"], verify=panel["verify_tls"])
     except requests.RequestException as e:
@@ -39,11 +101,12 @@ def fetch_raw(url, panel, subid):
 def probe(panel, subid):
     """How the panel answers for this id -> "ok" (it has configs), "empty" (200 with nothing in it) or the HTTP status
     (int) when it is not 200. Raises PanelError when the panel cannot be reached. Never prints the URL."""
-    url = panel["raw_url"] if panel.get("source") == "raw" else panel["url"]
+    url = raw_upstream_url(panel) if panel.get("source") == "raw" else panel["url"]
     if not url:
         raise PanelError("the panel address is not set", 503)
     try:
-        r = requests.get(with_id(url, subid), headers=panel["headers"], timeout=panel["timeout"],
+        append_id = not (panel.get("source") == "raw" and fixed_raw_url(panel))
+        r = requests.get(with_id(url, subid, append=append_id), headers=panel["headers"], timeout=panel["timeout"],
                          verify=panel["verify_tls"])
     except requests.RequestException:
         raise PanelError("panel unreachable", 502)
@@ -57,7 +120,7 @@ def raw_configs(panel, subid):
     from .links import link_to_config, parse_raw
     if not panel.get("raw_url"):
         raise PanelError("panel.raw_url is not set in config.json", 503)
-    r = fetch_raw(panel["raw_url"], panel, subid)
+    r = fetch_raw(raw_upstream_url(panel), panel, subid, append_id=not fixed_raw_url(panel))
     configs = [c for c in (link_to_config(x, panel.get("json_template")) for x in parse_raw(r.content)) if c]
     return r, configs
 

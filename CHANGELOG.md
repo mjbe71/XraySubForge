@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Paste a complete subscription URL in the setup wizard to extract its address and sample ID or token. Subscribers use their original ID or token on the corresponding JSON or raw route.
+- Keep preview state specific to each profile. New profiles start empty, with a separate action for duplicating a profile.
+- Emit flat VLESS and XHTTP settings in JSON generated from raw subscriptions for newer Xray cores.
+- Copy a config kind into another block so each block can process it independently.
+- Configure FakeDNS in the DNS settings. Generated JSON keeps the resolver and its address pool together.
+- Keep open block editors and menus in place when the preview refreshes.
+
 ## 0.6.0
 
 Breaking: exits no longer come from the accounts file.

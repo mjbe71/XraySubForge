@@ -96,7 +96,7 @@
     wizTitle: "Setup guide", wizIntro: "Follow the steps. Each one checks that things work. You can leave and come back at any time; nothing changes until you save.",
     step1: "Connect to your panel", step2: "Try a subscription", step3: "Choose what to change", step4: "Review and save",
     s1help: "Enter the JSON-subscription address of your 3x-ui panel, without the user's id at the end. In 3x-ui: Panel settings → Subscription → JSON.",
-    s1helpRaw: "Enter the normal (raw) subscription address of your 3x-ui panel, without the user's id at the end. In 3x-ui: Panel settings → Subscription. The JSON configs are built here, so the JSON subscription can stay off.",
+    s1helpRaw: "For manual setup, enter the raw endpoint and put {id} where the user ID goes.",
     rawUrlNeeded: "Panel raw subscription URL",
     checkConn: "Check connection", next: "Next", back: "Back", skip: "Skip",
     s2help: "Enter the subscription id of any real user (the last part of their link). We fetch it from the panel and show what it contains.",
@@ -153,7 +153,7 @@
     wizTitle: "راهنمای راه‌اندازی", wizIntro: "مرحله‌به‌مرحله جلو بروید. هر مرحله بررسی می‌کند که همه‌چیز درست کار کند. هر وقت خواستید می‌توانید خارج شوید و برگردید؛ تا ذخیره نکنید چیزی عوض نمی‌شود.",
     step1: "اتصال به پنل", step2: "امتحان یک اشتراک", step3: "انتخاب تغییرات", step4: "بررسی و ذخیره",
     s1help: "آدرس ساب JSON پنل 3x-ui را وارد کنید، بدون شناسهٔ کاربر در انتها. در 3x-ui: تنظیمات پنل ← اشتراک ← JSON.",
-    s1helpRaw: "آدرس ساب معمولی (خام) پنل 3x-ui را وارد کنید، بدون شناسهٔ کاربر در انتها. در 3x-ui: تنظیمات پنل ← اشتراک. کانفیگ‌های JSON همین‌جا ساخته می‌شوند، پس ساب JSON می‌تواند خاموش بماند.",
+    s1helpRaw: "برای تنظیم دستی، آدرس ساب خام را وارد کن و به‌جای شناسهٔ کاربر {id} بگذار.",
     rawUrlNeeded: "آدرس ساب خام پنل",
     checkConn: "بررسی اتصال", next: "بعدی", back: "قبلی", skip: "رد کردن",
     s2help: "شناسهٔ ساب یک کاربر واقعی را وارد کنید (بخش آخر لینک او). آن را از پنل می‌گیریم و محتوایش را نشان می‌دهیم.",
@@ -386,6 +386,16 @@
     bFinal: "Final subscription", bFinalHint: "Blocks run from top to bottom. A kind is in one list (or removed); several balancers may use the same kinds.",
     sourceLabel: "What the program reads from the panel", sourceJson: "The JSON subscription (the usual way)", sourceRaw: "The raw links (vless://, vmess://, ...; the JSON is built here)",
     sourceHint: "This is only the input: where the program gets each user's configs. Users still receive JSON configs made with your rules and blocks. With raw links you do not need the JSON subscription in 3x-ui; set the raw subscription URL below. vless, vmess, trojan and ss links are read; masque, hysteria2, tuic and wireguard are left out.",
+    rawLocalToken: "Local access token",
+    rawUpstreamToken: "Upstream subscription token",
+    fullSampleLink: "Full subscription link (optional)",
+    fullSampleHint: "Paste the complete link, including the user ID or token. Use Check connection or Next to import it. Leave the manual address below blank when using a complete link.",
+    badSampleLink: "Enter a full HTTP(S) subscription link with a token or a user ID.",
+    rawGenerateToken: "Generate token",
+    profileDuplicate: "Duplicate current profile",
+    rawLocalHint: "Save a generated token before sharing the subscription. You can also keep an existing local ID if it has 22–64 URL-safe characters.",
+    netFail: "Could not reach the admin API",
+    bCopyHere: "Copy here", fakeDns: "Enable FakeDNS", fakeDnsPool: "Custom IP pool (CIDR)", fakeDnsSize: "Mapping limit",
     rawModeLabel: "What the raw-link address gives users", rawPass: "The panel's links, unchanged", rawEngine: "Links made with my rules and blocks",
     rawModeHint: "This is only about the address where users get plain links (vless://, ...) instead of JSON; it needs the raw subscription URL. The JSON address always uses your rules and blocks. Links carry fewer settings than JSON: balancers become their members, and fragment or cipher suites are left out.",
     rawWarn: "The JSON subscription is the better source: it carries everything the panel knows (its DNS and routing, the hosts' fragment / Final Mask, mux, sockopt and more). Links carry only part of it, so those settings are lost unless you add them again here, and some types (masque, hysteria2, tuic, wireguard) are not read at all. Use raw links only when you cannot turn the JSON subscription on.",
@@ -474,6 +484,16 @@
     bFinal: "اشتراک نهایی", bFinalHint: "بلوک‌ها از بالا به پایین اجرا می‌شوند. هر گونه در یک فهرست است (یا حذف‌شده)؛ چند بالانسر می‌توانند از یک گونه استفاده کنند.",
     sourceLabel: "برنامه چه چیزی را از پنل بخواند", sourceJson: "ساب JSON پنل (روش معمول)", sourceRaw: "لینک‌های خام پنل (vless:// و ...؛ JSON همین‌جا ساخته می‌شود)",
     sourceHint: "این فقط ورودی است: برنامه کانفیگ هر کاربر را از کجا بگیرد. کاربر باز هم JSON ساخته‌شده با قوانین و بلوک‌های شما را می‌گیرد. با لینک خام لازم نیست ساب JSON را در 3x-ui روشن کنید؛ آدرس ساب خام را پایین‌تر بگذارید. لینک‌های vless، vmess، trojan و ss خوانده می‌شوند؛ masque، hysteria2، tuic و wireguard کنار گذاشته می‌شوند.",
+    rawLocalToken: "توکن دسترسی محلی",
+    rawUpstreamToken: "توکن ساب منبع",
+    fullSampleLink: "لینک کامل اشتراک (اختیاری)",
+    fullSampleHint: "لینک کامل را همراه شناسه یا توکن وارد کن و «بررسی اتصال» یا «بعدی» را بزن. با لینک کامل نیازی به پر کردن دستی آدرس پایین نیست.",
+    badSampleLink: "لینک کامل HTTP یا HTTPS اشتراک را با توکن یا شناسهٔ کاربر وارد کن.",
+    rawGenerateToken: "ساخت توکن",
+    profileDuplicate: "کپی پروفایل فعلی",
+    rawLocalHint: "قبل از اشتراک‌گذاری، توکن را بسازید و ذخیره کنید. اگر شناسهٔ محلی قبلی ۲۲ تا ۶۴ کاراکتر مجاز برای URL دارد، می‌توانید همان را نگه دارید.",
+    netFail: "ارتباط با API پنل مدیریت برقرار نشد",
+    bCopyHere: "کپی به این بلوک", fakeDns: "فعال کردن FakeDNS", fakeDnsPool: "محدودهٔ IP سفارشی (CIDR)", fakeDnsSize: "حداکثر تعداد نگاشت",
     rawWarn: "ساب JSON منبع بهتری است: هر چیزی که پنل می‌داند را دارد (DNS و routing پنل، fragment / Final Mask هاست‌ها، mux، sockopt و بیشتر). لینک‌ها فقط بخشی از این‌ها را دارند، پس آن تنظیمات از دست می‌روند مگر اینکه اینجا دوباره اضافه‌شان کنید، و بعضی نوع‌ها (masque، hysteria2، tuic، wireguard) اصلاً خوانده نمی‌شوند. لینک خام را فقط وقتی انتخاب کنید که نمی‌توانید ساب JSON را روشن کنید.",
     rawModeLabel: "آدرس لینک خام به کاربر چه بدهد", rawPass: "لینک‌های پنل، بدون تغییر", rawEngine: "لینک‌هایی که با قوانین و بلوک‌های من ساخته می‌شوند",
     rawModeHint: "این فقط مربوط به آدرسی است که کاربر لینک ساده (vless:// و ...) می‌گیرد، نه JSON؛ آدرس ساب خام را هم باید بگذارید. آدرس JSON همیشه با قوانین و بلوک‌های شما ساخته می‌شود. لینک‌ها تنظیمات کمتری از JSON دارند: بالانسر به اعضایش تبدیل می‌شود و fragment و cipher suites حذف می‌شوند.",
@@ -644,7 +664,7 @@
     changed();
   }
   function bindText(obj, key, opts = {}) {
-    const i = h("input", { type: opts.num ? "number" : "text", value: obj[key] ?? "", placeholder: opts.placeholder || "",
+    const i = h("input", { type: opts.secret ? "password" : opts.num ? "number" : "text", value: obj[key] ?? "", placeholder: opts.placeholder || "",
       list: opts.list || null, step: opts.num ? "any" : null,
       oninput: () => {
         const v = i.value;
@@ -1222,8 +1242,54 @@
     return h("div", {}, field(t("modeTitle"), sel, p.mode === "proxy" ? t("modeProxyHelp") : null, true));
   }
   const formatFields = (p) => h("div", {},
-    field(t("rawUrl"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), t("formatUrlHint"), true),
+    fixedRawAccess(p, field(t("rawUrl"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), null, true)),
     field(t("clashUrl"), bindText(p, "clash_url", { placeholder: "https://panel.example.com:2096/clash/" }), null, true));
+
+  function queryToken(url) {
+    try { return new URL(url).searchParams.getAll("token").find((v) => v.trim()) || ""; }
+    catch (e) { return ""; }
+  }
+
+  const rawQueryToken = (p) => queryToken(p.raw_url);
+  const sourceQueryToken = (p) => queryToken(p.source === "raw" ? p.raw_url : p.url);
+
+  function isFixedRawUrl(p) {
+    return p.raw_url_append_id === false && !!p.raw_url && !p.raw_url.includes("{id}") && !rawQueryToken(p);
+  }
+
+  function newLocalToken() {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function fixedRawAccess(p, urlField) {
+    const input = bindText(p, "raw_url_local_token");
+    const paths = h("div", { class: "hint" });
+    const updatePaths = () => {
+      const token = p.raw_url_local_token || "";
+      const server = cfg.server || {};
+      paths.replaceChildren();
+      if (!/^[A-Za-z0-9_-]{22,64}$/.test(token)) return;
+      const routes = [p.source === "raw" ? (server.route || "/sub/") : "", server.raw_route ?? "/raw/"];
+      for (const route of routes.filter(Boolean)) {
+        paths.append(h("div", {}, h("code", {}, route.replace(/\/$/, "") + "?token=" + token)));
+      }
+    };
+    const controls = h("div", {},
+      field(t("rawLocalToken"), input, t("rawLocalHint")),
+      h("button", { type: "button", onclick: () => {
+        input.value = newLocalToken();
+        input.dispatchEvent(new Event("input"));
+      } }, t("rawGenerateToken")), paths);
+    input.addEventListener("input", updatePaths);
+    const updateVisibility = () => {
+      controls.hidden = !isFixedRawUrl(p);
+    };
+    urlField.querySelector("input").addEventListener("input", updateVisibility);
+    updateVisibility();
+    updatePaths();
+    return h("div", {}, urlField, controls);
+  }
 
   // more domain names, each with its own certificate (picked by the name the app asks for)
   function domainsEditor(s) {
@@ -1275,7 +1341,8 @@
           if (!v) { rawStash = p.raw_url || rawStash; delete p.raw_url; }
         },
         () => h("div", {},
-          fromRaw ? h("p", { class: "hint" }, t("addrRawSame")) : urlField("raw_url", "rawUrl", "https://panel.example.com:2096/sub/", rawStash),
+          fromRaw ? h("p", { class: "hint" }, t("addrRawSame")) : fixedRawAccess(p,
+            urlField("raw_url", "rawUrl", "https://panel.example.com:2096/sub/", rawStash)),
           h("div", { class: "grid" },
             field(t("route"), bindText(s, "raw_route", { placeholder: "/raw/" })),
             proxy ? null : field(t("rawModeLabel"), bindSelect(p, "raw_mode", [["", t("rawPass")], ["engine", t("rawEngine")]]), t("rawModeHint"))))),
@@ -1298,7 +1365,8 @@
         p.source === "raw" && p.mode !== "proxy" ? h("div", { class: "msg warn" }, t("rawWarn")) : null,
         p.mode === "proxy" ? h("p", { class: "hint" }, t("proxyHelp")) : null,
         p.source === "raw" && p.mode !== "proxy"
-          ? field(t("rawUrlNeeded"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), t("formatUrlHint"), true)
+          ? fixedRawAccess(p,
+            field(t("rawUrlNeeded"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), null, true))
           : field(t(p.mode === "proxy" ? "jsonUrl" : "panelUrl"), bindText(p, "url", { placeholder: "https://panel.example.com:2096/json/" }), null, true),
         h("label", { class: "check" }, bindBool(p, "verify_tls", true), t("verifyTls")),
         moreBox(
@@ -1390,8 +1458,67 @@
     }
   }
 };
-  const wiz = { step: 0, hide: { on: false, items: [] }, bal: { on: false, items: [], split: "", type: "leastLoad" },
-    warp: { on: false, items: [], endpoints: WARP_ENDPOINTS.join("\n"), auto: true }, checks: null, running: false, done: false, connMsg: null };
+  const newWizard = () => ({ step: 0, hide: { on: false, items: [] }, bal: { on: false, items: [], split: "", type: "leastLoad" },
+    warp: { on: false, items: [], endpoints: WARP_ENDPOINTS.join("\n"), auto: true }, checks: null, running: false,
+    done: false, connMsg: null, fullLink: "", fullLinkError: false });
+  let wiz = newWizard();
+
+  function importWizardLink(link) {
+    const p = (cfg.panel = cfg.panel || {});
+    try {
+      const url = new URL(link.trim());
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
+      url.hash = "";
+      const query = url.search.slice(1).split("&");
+      const tokens = url.searchParams.getAll("token");
+      if (tokens.length) {
+        if (tokens.length !== 1 || !tokens[0].trim()) return false;
+        const index = query.findIndex((part) => new URLSearchParams(part).has("token"));
+        query[index] = "token={id}";
+        p.source = "raw";
+        p.raw_url = url.origin + url.pathname + "?" + query.join("&");
+        delete p.raw_url_upstream_token;
+        delete p.raw_url_local_token;
+        delete p.raw_url_append_id;
+        lastSubid = tokens[0];
+      } else {
+        const path = url.pathname.replace(/\/$/, "");
+        const split = path.lastIndexOf("/");
+        const id = decodeURIComponent(path.slice(split + 1));
+        if (!id || id.includes("/") || /\s/.test(id)) return false;
+        const template = url.origin + path.slice(0, split + 1) + "{id}" + url.search;
+        if (p.source === "raw") {
+          p.raw_url = template;
+          delete p.raw_url_upstream_token;
+        } else {
+          p.url = template;
+        }
+        lastSubid = id;
+      }
+      wiz.fullLink = "";
+      wiz.fullLinkError = false;
+      wiz.connMsg = null;
+      lastPreview = null;
+      setSample(null);
+      changed();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function prepareWizardLink() {
+    const p = cfg.panel || {};
+    let link = wiz.fullLink.trim();
+    if (!link && p.source === "raw" && rawQueryToken(p) && !p.raw_url.includes("{id}")) {
+      link = p.raw_url.replace(/\{token\}/g, encodeURIComponent(p.raw_url_upstream_token || ""));
+    }
+    if (!link) return true;
+    if (importWizardLink(link)) return true;
+    wiz.fullLinkError = true;
+    drawEditor();
+    return false;
+  }
 
   function upsert(kind, item) {
     const l = (cfg[kind] = cfg[kind] || []);
@@ -1494,12 +1621,17 @@
 
     if (wiz.done) {
       const route = ((cfg.server && cfg.server.route) || loadedRoute || "/sub/");
-      const link = location.origin + route.replace(/\/?$/, "/") + "<id>";
+      const p = cfg.panel || {};
+      const fixed = isFixedRawUrl(p);
+      const subscriptionLink = (rt, useToken, passToken) => location.origin + (useToken || passToken
+        ? rt.replace(/\/$/, "") + "?token=" + (passToken ? "<token>" : p.raw_url_local_token || "<token>")
+        : rt.replace(/\/?$/, "/") + "<id>");
+      const link = subscriptionLink(route, fixed && p.source === "raw", sourceQueryToken(p));
       const extra = [];
       if (proxyMode) {
         for (const [urlKey, routeKey, def, label] of [["url", "route", "/sub/", "doneLinkJson"], ["raw_url", "raw_route", "/raw/", "doneLinkRaw"], ["clash_url", "clash_route", "/clash/", "doneLinkClash"]]) {
           const rt = (cfg.server && cfg.server[routeKey] !== undefined) ? cfg.server[routeKey] : (routeKey === "route" ? route : def);
-          if ((cfg.panel || {})[urlKey] && rt) extra.push(h("p", {}, t(label)), h("pre", {}, location.origin + rt.replace(/\/?$/, "/") + "<id>"));
+          if (p[urlKey] && rt) extra.push(h("p", {}, t(label)), h("pre", {}, subscriptionLink(rt, fixed && urlKey === "raw_url", urlKey === "raw_url" && rawQueryToken(p))));
         }
       }
       body.append(h("h2", {}, t("doneTitle")), ...(proxyMode ? extra : [h("p", {}, t("doneLink")), h("pre", {}, link)]),
@@ -1517,39 +1649,58 @@
       const srcBtn = (val, label) => h("button", { type: "button", class: (p.source || "") === val ? "on" : "", "aria-pressed": String((p.source || "") === val),
         onclick: () => { if (val) p.source = val; else delete p.source; changed(); drawEditor(); } }, label);
       const srcSel = h("div", { class: "seg big", role: "group", "aria-label": t("sourceLabel") }, srcBtn("", t("sourceJson")), srcBtn("raw", t("sourceRaw")));
-      const rawField = field(t(proxyMode ? "rawUrl" : "rawUrlNeeded"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), null, true);
+      const rawField = field(t(proxyMode ? "rawUrl" : "rawUrlNeeded"), bindText(p, "raw_url", { placeholder: "https://panel.example.com:2096/sub/" }), t("s1helpRaw"), true);
       body.append(modeEditor(p, () => drawEditor()),
         ...(proxyMode ? [] : [h("div", { class: "src-pick" }, h("div", { class: "hint" }, t("sourceLabel")), srcSel)]),
+        ...(proxyMode ? [] : [field(t("fullSampleLink"),
+          h("input", { type: "url", value: wiz.fullLink, autocomplete: "off", spellcheck: false, placeholder: "https://panel.example.com/sub/…",
+            oninput: (e) => { wiz.fullLink = e.target.value; } }), t("fullSampleHint"), true),
+          ...(wiz.fullLinkError ? [h("p", { class: "msg err" }, t("badSampleLink"))] : [])]),
         ...(fromRaw && !proxyMode ? [h("div", { class: "msg warn" }, t("rawWarn"))] : []),
-        h("p", {}, t(proxyMode ? "proxyHelp" : fromRaw ? "s1helpRaw" : "s1help")),
+        ...(proxyMode ? [h("p", {}, t("proxyHelp"))] : []),
         proxyMode ? field(t("jsonUrl"), bindText(p, "url", { placeholder: "https://panel.example.com:2096/json/" }), null, true)
-          : fromRaw ? rawField
-          : field(t("panelUrl"), bindText(p, "url", { placeholder: "https://panel.example.com:2096/json/" }), null, true),
+          : fromRaw ? fixedRawAccess(p, rawField)
+          : field(t("panelUrl"), bindText(p, "url", { placeholder: "https://panel.example.com:2096/json/" }), t("s1help"), true),
         ...(proxyMode ? [formatFields(p)] : []),
         h("label", { class: "check" }, bindBool(p, "verify_tls", true), t("verifyTls")),
         h("div", { class: "row" }, h("button", { type: "button", onclick: async () => {
+          if (!proxyMode && !prepareWizardLink()) return;
+          const currentWizard = wiz;
+          const currentProfile = profile;
+          const panel = cfg.panel || {};
           out.replaceChildren(h("p", { class: "hint" }, t("running")));
-          const r = await api("checks", { config: cfg });
-          const rows = (r.data.checks || []).filter((c) => c.id.startsWith("panel"));
-          wiz.connMsg = h("div", { class: "checks" }, rows.map((c) => h("div", { class: "check-row " + c.status }, h("span", { class: "ci" }, { ok: "✓", warn: "!", fail: "✗", skip: "–" }[c.status]), h("div", {}, checkText(c)))));
-          out.replaceChildren(wiz.connMsg);
+          const subid = lastSubid || (panel.source === "raw" && isFixedRawUrl(panel) ? "preview01" : "");
+          const r = await api("checks", { config: cfg, subid });
+          if (profile !== currentProfile || wiz !== currentWizard || wiz.step !== 0 || !out.isConnected) return;
+          const rows = (r.data.checks || []).filter((c) => c.id.startsWith("panel") || (subid && c.id === "sample"));
+          wiz.connMsg = r.ok
+            ? h("div", { class: "checks" }, rows.map((c) => h("div", { class: "check-row " + c.status }, h("span", { class: "ci" }, { ok: "✓", warn: "!", fail: "✗", skip: "–" }[c.status]), h("div", {}, checkText(c)))))
+            : h("div", { class: "msg err" }, r.data.error || (r.status ? "HTTP " + r.status : t("netFail")));
+          drawEditor();
         } }, t("checkConn"))), out, proxyMode ? h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: save }, t("saveFinish"))) : buttons());
     } else if (wiz.step === 1) {
-      const subid = h("input", { type: "text", value: lastSubid, placeholder: t("subid"), "aria-label": t("subid"), autocomplete: "off" });
+      const p = cfg.panel || {};
+      const fixedRawUrl = p.source === "raw" && isFixedRawUrl(p);
+      const querySource = !!sourceQueryToken(p);
+      const idLabel = t(querySource ? "rawUpstreamToken" : "subid");
+      const subid = h("input", { type: querySource ? "password" : "text", value: lastSubid, placeholder: idLabel, "aria-label": idLabel, autocomplete: "off" });
       const note = h("div", {});
       const showSample = () => {
         if (!sample) return;
         const first = sample.slice(0, 12);
         note.replaceChildren(h("div", { class: "msg ok" }, t("found", { n: sample.length })),
           h("ul", { class: "plain" }, first.map((c) => h("li", {}, String(c.remarks ?? "(no name)")))),
-          sample.length > 12 ? h("p", { class: "hint" }, t("more", { n: sample.length - 12 })) : null);
+          ...(sample.length > 12 ? [h("p", { class: "hint" }, t("more", { n: sample.length - 12 }))] : []));
       };
-      body.append(h("p", {}, t("s2help")), h("div", { class: "row" }, subid, h("button", { type: "button", onclick: async () => {
+      if (!fixedRawUrl && !querySource) body.append(h("p", {}, t("s2help")));
+      body.append(h("div", { class: "row" }, ...(fixedRawUrl ? [] : [subid]), h("button", { type: "button", onclick: async () => {
         note.replaceChildren(h("p", { class: "hint" }, t("fetching")));
-        lastSubid = subid.value.trim();
+        lastSubid = fixedRawUrl ? (p.raw_url_local_token || "preview01") : subid.value.trim();
+        const requestedProfile = profile;
         const r = await api("sample", { subid: lastSubid, config: cfg });
+        if (profile !== requestedProfile || !note.isConnected) return;
         if (r.ok) { setSample(r.data.configs); drawSampleInfo(); runPreview(); drawEditor(); }
-        else note.replaceChildren(h("div", { class: "msg err" }, r.data.error || "error"));
+        else note.replaceChildren(h("div", { class: "msg err" }, r.data.error || (r.status ? "HTTP " + r.status : t("netFail"))));
       } }, t("fetch"))), note, buttons(sample ? t("next") : t("skip")));
       showSample();
     } else if (wiz.step === 2) {
@@ -1588,6 +1739,7 @@
     return h("div", {}, nav, body);
   }
   function goStep(i) {
+    if (wiz.step === 0 && i > 0 && !prepareWizardLink()) return;
     wiz.step = Math.max(0, Math.min(3, i));
     if (wiz.step === 3) { applyGoals(); wiz.checks = null; runChecks(); return; }
     drawEditor();
@@ -1924,15 +2076,21 @@
     JSON.parse(snap).forEach((v, n) => { const k = B_SNAP[n]; if (v === null) delete cfg[k]; else cfg[k] = v; });
     changed(); drawEditor();
   }
-  function bMove(cond, target, fromSource) {   // cond: one kind or an array of them; target: a block index, "trash" or "rest"
-    const conds = (Array.isArray(cond) ? cond : [cond]).filter(Boolean);
+  function bMove(cond, target, fromSource, copyHere = false) {   // cond: one kind or an array of them; target: a block index, "trash" or "rest"
+    const assigned = copyHere ? (cfg.blocks.list[target].kinds || []) : [];
+    const conds = (Array.isArray(cond) ? cond : [cond]).filter((w) => w && !assigned.some((x) => kkey(x) === kkey(w)));
     if (!conds.length) return;
     bChange((b) => {
       const toBalancer = typeof target === "number" && b.list[target] && b.list[target].type === "balancer";
       for (const one of conds) {
         const key = kkey(one);
         b.list.forEach((x, n) => {
-          if (fromSource && toBalancer && x.type === "balancer" && n !== target) return;   // a copy: the other balancers keep it
+          if (copyHere && n !== target) return;
+          if (fromSource && toBalancer && x.type === "balancer" && n !== target) return;
+          if (!copyHere && typeof target === "number" && n !== target && !one._copy) {
+            x.kinds = (x.kinds || []).filter((w) => w._copy || kkey(w) !== key);
+            return;
+          }
           x.kinds = (x.kinds || []).filter((w) => kkey(w) !== key);
         });
       }
@@ -1942,7 +2100,11 @@
         i = b.list.findIndex((x) => x.type === "drop");
         if (i < 0) { b.list.push({ id: nextId("removed", b.list), type: "drop", kinds: [] }); i = b.list.length - 1; }
       }
-      b.list[i].kinds = (b.list[i].kinds || []).concat(conds.map((c) => JSON.parse(JSON.stringify(c))));
+      b.list[i].kinds = (b.list[i].kinds || []).concat(conds.map((c) => {
+        const kind = JSON.parse(JSON.stringify(c));
+        if (copyHere) kind._copy = true; else delete kind._copy;
+        return kind;
+      }));
     });
   }
   // what a "Move here" / "Remove" press moves: the selected kinds, else the single picked one
@@ -2090,8 +2252,8 @@
     "streamSettings.sockopt.tcpKeepAliveInterval": [], "streamSettings.sockopt.tcpKeepAliveIdle": [], "streamSettings.sockopt.dialerProxy": [],
     "streamSettings.sockopt.happyEyeballs.tryDelayMs": ["250"], "streamSettings.sockopt.happyEyeballs.prioritizeIPv6": BOOL_VALUES,
     "streamSettings.xhttpSettings.mode": ["auto", "packet-up", "stream-up", "stream-one"], "streamSettings.xhttpSettings.host": [], "streamSettings.xhttpSettings.path": [],
-    "streamSettings.xhttpSettings.extra.xPaddingBytes": ["100-1000"], "streamSettings.xhttpSettings.extra.noGRPCHeader": BOOL_VALUES,
-    "streamSettings.xhttpSettings.extra.xmux.maxConcurrency": ["16-32"], "streamSettings.xhttpSettings.extra.xmux.hMaxRequestTimes": ["600-900"],
+    "streamSettings.xhttpSettings.xPaddingBytes": ["100-1000"], "streamSettings.xhttpSettings.noGRPCHeader": BOOL_VALUES,
+    "streamSettings.xhttpSettings.xmux.maxConcurrency": ["16-32"], "streamSettings.xhttpSettings.xmux.hMaxRequestTimes": ["600-900"],
     "streamSettings.wsSettings.heartbeatPeriod": [], "streamSettings.grpcSettings.multiMode": BOOL_VALUES,
     "mux.enabled": BOOL_VALUES, "mux.concurrency": ["8", "-1"], "mux.xudpConcurrency": ["16", "-1"], "mux.xudpProxyUDP443": ["reject", "allow", "skip"],
     "settings.vnext.0.users.0.flow": ["xtls-rprx-vision", "xtls-rprx-vision-udp443"], "settings.vnext.0.users.0.encryption": ["none"],
@@ -2558,11 +2720,12 @@
           h("button", { type: "button", onclick: () => { delete bNewCond[id]; bOpen = null; drawEditor(); } }, t("cancel"))));
     }
     const zone = bZone(i, h("div", { class: "b-zone" },
-      (blk.kinds || []).map((w, j) => bChip(w, names, () => bMove(w, "rest"), t("bTakeOut"), "", false,
+      (blk.kinds || []).map((w, j) => bChip(w, names, () => bChange((b) => { b.list[i].kinds.splice(j, 1); }), t("bTakeOut"), "", false,
         () => { bOpen = bOpen === id + ":kind:" + j ? null : id + ":kind:" + j; drawEditor(); })),
       (blk.kinds || []).length ? null : h("span", { class: "hint" }, t("bDropHere")),
       h("button", { type: "button", class: "b-cond", onclick: () => { bOpen = id + ":newcond"; drawEditor(); } }, t("bPlusCond")),
-      bHasPick() ? h("button", { type: "button", class: "b-movehere", onclick: () => bMove(bPicked(), i, bSel.length ? true : bPickSource) }, t("bMoveHere")) : null));
+      bHasPick() ? h("button", { type: "button", class: "b-movehere", onclick: () => bMove(bPicked(), i, bSel.length ? true : bPickSource) }, t("bMoveHere")) : null,
+      bHasPick() ? h("button", { type: "button", class: "b-movehere", onclick: () => bMove(bPicked(), i, false, true) }, t("bCopyHere")) : null));
     // list blocks leave no trace in the preview report: count the sample configs of their kinds instead
     const n = counts[PREFIX_BLK + id] || (bType(blk) === "list" ? (blk.kinds || []).reduce((sum, w) => sum + ((names[kkey(w)] || {}).count || 0), 0) : 0);
     const card = h("div", { class: "b-block" + (blk.type === "chain" ? " warp" : "") }, head, h("p", { class: "hint b-takes" }, sample ? t("bTakes", { n }) : ""),
@@ -2786,6 +2949,7 @@
   }
   // ---------- output tab ----------
   const OUT_DEFAULTS = {
+    fakedns: () => ({}),
     dedicated_dns: () => ({ ips: ["8.8.8.8"], tag: "dedicated-dns" }),
     direct_dns: () => ({ ips: ["223.5.5.5"], domains: [["geosite:private"], ["domain:ir", "geosite:category-ir"]], tag_regex: "^domestic-dns" }),
     dns: () => ({ servers_at: "replace", servers: [], hosts: {} }),
@@ -3037,6 +3201,9 @@
       detailsBox("sectDns", h("div", {},
         h("p", { class: "hint" }, t("dnsOrderHint")),
         optSection(o, "dns", "dnsOn", dnsEditor),
+        optSection(o, "fakedns", "fakeDns", (v) => h("div", { class: "grid" },
+          field(t("fakeDnsPool"), bindText(v, "ipPool", { placeholder: "198.18.0.0/15" })),
+          field(t("fakeDnsSize"), bindText(v, "poolSize", { num: true, placeholder: "65535" })))),
         optSection(o, "dedicated_dns", "dedicatedDns", (v) => h("div", { class: "grid" },
           field(t("ddIps"), csvInput(v, "ips", "8.8.8.8, 1.1.1.1", v.ip ? [v.ip] : [], () => { delete v.ip; })), field(t("ddTag"), bindText(v, "tag")))),
         optSection(o, "direct_dns", "directDns", (v) => h("div", {},
@@ -3125,12 +3292,15 @@
     previewTimer = setTimeout(runPreview, 450);
   }
   async function runPreview() {
+    const requestedProfile = profile;
+    const requestedConfig = cfg;
     const r = await api("preview", { config: cfg, configs: sample || [], subid: lastSubid });
-    if (!r.ok) return;
+    if (!r.ok || profile !== requestedProfile || cfg !== requestedConfig) return;
     lastPreview = r.data;
     drawPreviewResult();
-    const ae = document.activeElement;
-    if (tab === "blocks" && !(ae && editorEl.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) drawEditor();
+    const editingBlocks = editorEl.contains(document.activeElement) ||
+      bOpen !== null || bMenu !== null || bDrag !== null || editorEl.querySelector("details.more[open]");
+    if (tab === "blocks" && !editingBlocks) drawEditor();
   }
   const resultEl = h("div");
   const sampleInfo = h("p", { class: "hint" });
@@ -3183,22 +3353,30 @@
   }
 
   function drawPreview() {
+    const p = cfg.panel || {};
+    const fixed = p.source === "raw" && isFixedRawUrl(p);
+    const querySource = !!sourceQueryToken(p);
+    const rememberedKey = "xsf_subid:" + location.pathname + ":" + profile;
     let remembered = "";
-    try { remembered = localStorage.getItem("xsf_subid") || ""; } catch (e) { /* ignore */ }
-    const subid = h("input", { type: "text", placeholder: t("subid"), "aria-label": t("subid"), autocomplete: "off", value: lastSubid || remembered });
+    if (!fixed && !querySource) try { remembered = localStorage.getItem(rememberedKey) || ""; } catch (e) { /* ignore */ }
+    const idLabel = t(querySource ? "rawUpstreamToken" : "subid");
+    const subid = h("input", { type: querySource ? "password" : "text", placeholder: idLabel, "aria-label": idLabel,
+      autocomplete: "off", value: lastSubid || remembered });
     const note = h("span", { class: "hint" });
     const doFetch = async () => {
       note.textContent = t("fetching");
-      lastSubid = subid.value.trim();
-      try { localStorage.setItem("xsf_subid", lastSubid); } catch (e) { /* ignore */ }
+      const requestedProfile = profile;
+      lastSubid = fixed ? (p.raw_url_local_token || "preview01") : subid.value.trim();
+      if (!fixed && !querySource) try { localStorage.setItem(rememberedKey, lastSubid); } catch (e) { /* ignore */ }
       const r = await api("sample", { subid: lastSubid, config: cfg });
+      if (profile !== requestedProfile || !note.isConnected) return;
       if (r.ok) { setSample(r.data.configs); note.textContent = ""; drawSampleInfo(); runPreview(); } else note.textContent = r.data.error || "error";
     };
     const paste = h("textarea", { rows: 4, spellcheck: "false", placeholder: t("pasteJson") });
     previewEl.replaceChildren(
       h("h3", {}, t("preview")),
-      h("p", { class: "hint" }, t("previewHint")),
-      h("div", { class: "row" }, subid, h("button", { type: "button", class: "primary", onclick: doFetch }, t("fetch")), note),
+      ...(fixed || querySource ? [] : [h("p", { class: "hint" }, t("previewHint"))]),
+      h("div", { class: "row" }, ...(fixed ? [] : [subid]), h("button", { type: "button", class: "primary", onclick: doFetch }, t("fetch")), note),
       paste,
       h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
         try { const v = JSON.parse(paste.value); setSample(Array.isArray(v) ? v : [v]); note.textContent = ""; drawSampleInfo(); runPreview(); }
@@ -3207,7 +3385,7 @@
       sampleInfo, resultEl);
     drawSampleInfo();
     drawPreviewResult();
-    if (subid.value.trim() && !sample && !autoFetched) { autoFetched = true; doFetch(); }
+    if (!fixed && subid.value.trim() && !sample && !autoFetched) { autoFetched = true; doFetch(); }
   }
   let autoFetched = false;
 
@@ -3308,14 +3486,16 @@
       profile = sel.value; start();
     } }, profileNames.map((n) => h("option", { value: n }, n === "default" ? t("profileDefault") : n)));
     sel.value = profile;
-    const add = h("button", { type: "button", onclick: async () => {
+    const createProfile = async (copy) => {
       const name = (prompt(t("profileName")) || "").trim();
       if (!name) return;
-      const r = await api("profile-new", { name, copy: confirm(t("profileCopy")) ? profile : undefined });
+      const r = await api("profile-new", { name, copy });
       if (!r.ok) { alert(r.data.error || "error"); return; }
       profile = name; await start(); alert(t("profileRestart"));
-    } }, t("profileNew"));
-    return h("span", { class: "profiles" }, sel, add);
+    };
+    return h("span", { class: "profiles" }, sel,
+      h("button", { type: "button", onclick: () => createProfile() }, t("profileNew")),
+      h("button", { type: "button", onclick: () => createProfile(profile) }, t("profileDuplicate")));
   }
 
   // Advanced > Profile: rename or delete the current profile (kept away from the header so it is not hit by accident)
@@ -3365,9 +3545,17 @@
   }
 
   async function start() {
+    const requestedProfile = profile;
     const r = await api("state");
+    if (profile !== requestedProfile) return;
     if (r.status === 401) return drawLogin();
     if (!r.ok) { root.replaceChildren(h("div", { class: "card login" }, h("p", {}, t("disabled")))); return; }
+    clearTimeout(previewTimer);
+    sample = bKinds = bKindsFor = bPick = bOpen = bMenu = null;
+    bSel = [];
+    lastSubid = "";
+    autoFetched = false;
+    wiz = newWizard();
     cfg = r.data.config || {};
     const hasWork = ["rules", "groups", "chains", "patches"].some((k) => (cfg[k] || []).length);
     const hasBlocks = isObj(cfg.blocks) && Array.isArray(cfg.blocks.list) && cfg.blocks.list.length;

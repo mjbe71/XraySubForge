@@ -568,6 +568,13 @@ def process(configs, conf, subid=None, accounts=None, params=None):
         for acc in (account, shared):
             acc["masque"] = dict(acc.get("masque") or {}, endpoints=list(pool_eps))
     work = [copy.deepcopy(c) for c in configs if isinstance(c, dict)]
+    from .blocks import copy_targets
+    blocks = conf.get("blocks") or {}
+    for original in list(work):
+        for target in copy_targets(original, blocks):
+            clone = copy.deepcopy(original)
+            clone["block_copy"] = {"id": target}
+            work.append(clone)
     report = {"configs": [], "outputs": [], "errors": []}
 
     def guarded(label, fn):
@@ -690,8 +697,10 @@ def process(configs, conf, subid=None, accounts=None, params=None):
 
     run_patches("output", output)
     for c in output:
+        output_mod.finalize_fakedns(c)
         c.pop("_by", None)
         c.pop("_main", None)
+        c.pop("block_copy", None)
 
     for st in state:
         action = st["action"] or "keep"

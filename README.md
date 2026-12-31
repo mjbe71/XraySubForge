@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/assets/banner.png" alt="XraySubForge: rebuild, optimize, deliver. A lightweight bridge between your Xray panel and your users" width="100%"></p>
 
-[فارسی](README.fa.md) · English · **v0.6.0**
+[فارسی](README.fa.md) · English · **v0.7.0**
 
 **An advanced reverse proxy for Xray subscriptions.** It sits between your 3x-ui panel (or another Xray-core panel) and
 your users' VPN apps. Users fetch their subscription from **your own domain, over HTTPS**; for every request

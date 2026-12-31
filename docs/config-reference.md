@@ -72,9 +72,11 @@ The panel edits every other section of `config.json` but never shows or changes 
 | `mode` | `"engine"` | `"engine"` applies your rules. `"proxy"` is a plain reverse proxy: the panel's reply (body, content type and `pass_headers`) is handed through unchanged and no rule, group, chain or patch runs. |
 | `url` | `""` | The panel's JSON-subscription URL; the id is appended, or put where `{id}` is (for panels whose address goes on after the id, e.g. `https://panel.example.com/sub/{id}/v2ray-json`). **Required** (without it the service answers 503). The same `{id}` works in `raw_url`, `clash_url` and `page_url`. |
 | `source` | `"json"` | `"raw"`: build the JSON configs from the share links at `raw_url` (`vless`, `vmess`, `trojan`, `ss`), so the panel's JSON subscription is not needed. Each link goes into `json_template`. Other link types (masque, hysteria2, tuic, wireguard) are left out, and what links cannot carry (the panel's DNS and routing, Final Mask / fragment, mux, sockopt) is lost: the JSON subscription is the better source when you can turn it on. |
+| `raw_url_append_id` | `true` | Append the user ID to the raw URL if it has no placeholder. A `token` query parameter is converted to `token={id}`, so clients use their original token at `/sub?token=…` or `/raw?token=…`. Assign distinct paths or hosts to token profiles so the service never probes multiple providers with one token. |
+| `raw_url_local_token` | `""` | Used only for older fixed raw URLs without a token query parameter when `raw_url_append_id` is false. Per-user token URLs use the original upstream token. |
 | `json_template` | `{}` | With `source: "raw"`: the client config every link is put into (inbounds, DNS, routing, extra outbounds); the link's outbound comes first, tagged `proxy`. Empty = a built-in one (socks 10808, http 10809). |
 | `raw_mode` | `"pass"` | The raw route: `"pass"` hands the panel's links through; `"engine"` turns them into configs, applies your rules and blocks, and writes links again. A balancer becomes one link per member; what a link cannot carry (fragment, cipher suites, chains) is left out. |
-| `raw_url`, `clash_url` | `""` | The panel's raw and Clash subscription URLs (id appended). When set, the service passes these formats through unchanged at `server.raw_route` / `server.clash_route`, in both modes. |
+| `raw_url`, `clash_url` | `""` | The panel's raw and Clash subscription URLs. A fixed raw URL is requested unchanged. When set, the service can pass these formats through at `server.raw_route` / `server.clash_route`. |
 | `page_url` | `""` | Optional. If set, browsers (`Accept: text/html`) are redirected to `page_url` + id. |
 | `timeout` | `10` | Seconds. |
 | `verify_tls` | `true` | Check the panel's TLS certificate. |
@@ -296,6 +298,10 @@ The program ships none of these.
 
 ## `blocks`: the final subscription as blocks
 
+Select a kind and use **Copy here** on a destination block to let it process a separate
+copy. The original stays assigned to its current block. In JSON, the copied kind
+has `"_copy": true` in the destination block's `kinds` list.
+
 The layout the admin panel's block editor writes. You can also write it by hand. Each block takes some **kinds** of
 configs (a kind is a condition, like a `when`); a config belongs to the **first** block from the top whose kinds match
 it, and the blocks come out in this order. The program turns the blocks into ordinary rules, groups, patches and
@@ -413,6 +419,7 @@ Everything is off unless you turn it on. `when` limits it to some configs.
 | `base_rules` | `true`: private and `.ir` destinations go direct. Or give your own list of rules. |
 | `direct_dns` | `true` or `{"ips": ["223.5.5.5"], "domains": [["geosite:private"], ["domain:ir", "geosite:category-ir"]], "tag_regex": "^domestic-dns"}`: domestic DNS servers for domestic names, asked directly. One server entry is added in front of `dns.servers` for each line of `domains` and each IP (`finalQuery`, `skipFallback`, tags `domestic-dns_<line>_<ip>`), and a routing rule sends the queries of every server whose tag matches `tag_regex` direct. `true` uses the values shown. Servers of the panel that already have a matching tag are used instead of ours; `"ips": []` adds none (only the rule). Only for configs that have a `dns` section. |
 | `dedicated_dns` | `true` or `{"ips": ["8.8.8.8", "1.1.1.1"], "tag": "dedicated-dns"}`: the names the proxies themselves connect to (address, SNI, host) are resolved by these DNS servers, directly (`"ip": "..."` is still accepted for one server). |
+| `fakedns` | Enable FakeDNS with `true` for the default pools, or set a custom pool such as `{"ipPool": "198.18.0.0/15", "poolSize": 65535}`. Adds the FakeDNS resolver, DNS routing, and inbound sniffing to matching configs. |
 | `dns` | Your own DNS settings for every config: `{"hosts": {...}, "servers": [...], "servers_at": "replace" \| "first" \| "last", ...}`. `hosts` and any other key of Xray's `dns` object (`queryStrategy`, `disableCache`, ...) are merged into the config's `dns`; `servers` replace the config's servers (default), or go before / after them. A config without `dns` gets one. Applied before `dedicated_dns` and `direct_dns`. |
 | `replace_routing` | Drop the template's routing rules and keep only balancer rules (and rules made by chains). With `domain_strategy` set, also sets it. |
 | `sampling` | Observatory `sampling` of **our** balancers: `{"fixed": 2}` or `{"members_div": 2, "extra": 2}` (members ÷ 2 + 2). |

@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .accounts import AccountStore
 from .config import ConfigStore
-from .panel import PanelError, fetch_raw
+from .panel import PanelError, accepts_raw_token, fetch_raw, fixed_raw_url
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 CACHE_SECONDS = 3600
@@ -61,6 +61,8 @@ def knows(profile, subid):
     """True when the profile's panel answers for this subscription id."""
     conf = profile.store.get()
     panel = conf["panel"]
+    if panel["source"] == "raw" and fixed_raw_url(panel):
+        return accepts_raw_token(panel, subid)
     url = panel["raw_url"] if panel["source"] == "raw" else panel["url"]
     try:
         fetch_raw(url, panel, subid)

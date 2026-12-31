@@ -30,6 +30,9 @@ DEFAULTS = {
         "mode": "engine",                        # "engine": apply your rules; "proxy": hand the panel's reply through unchanged
         "url": "",                               # JSON-subscription URL of your panel, the id is appended
         "raw_url": "", "clash_url": "",          # the panel's raw / clash subscription URLs; when set they are passed through as they are
+        "raw_url_append_id": True,                  # false when raw_url is a complete token URL that must be requested as-is
+        "raw_url_local_token": "",                # independent access token for a fixed raw subscription
+        "raw_url_upstream_token": "",             # value of {token} in the raw URL, filled by the setup wizard
         "source": "json",                        # "json": read panel.url; "raw": build the JSON configs from the links at panel.raw_url
         "raw_mode": "pass",                      # the raw route: "pass" hands the panel's links through, "engine" applies the rules to them
         "json_template": {},                     # source "raw": the client config each link is put into (empty = a built-in one)
@@ -123,6 +126,10 @@ SECTION_CHECKS = {
         "mode": (lambda v: v in ("engine", "proxy"), '"engine" or "proxy"'),
         "url": (_url_ok, "an http(s) URL or an empty string"),
         "raw_url": (_url_ok, "an http(s) URL or an empty string"),
+        "raw_url_append_id": (lambda v: isinstance(v, bool), "true or false"),
+        "raw_url_local_token": (lambda v: isinstance(v, str) and (not v or re.fullmatch(r"[A-Za-z0-9_-]{22,64}", v)),
+                                "empty or 22 to 64 URL-safe characters"),
+        "raw_url_upstream_token": (lambda v: isinstance(v, str), "a string"),
         "source": (lambda v: v in ("json", "raw"), '"json" or "raw"'),
         "raw_mode": (lambda v: v in ("pass", "engine"), '"pass" or "engine"'),
         "json_template": (lambda v: isinstance(v, dict) and (not v or isinstance(v.get("outbounds", []), list)), "an object (a client config)"),
@@ -379,6 +386,12 @@ def normalize(raw):
         problems.append("server.tls_cert and server.tls_key: set both or neither; HTTPS stays off")
         conf["server"]["tls_cert"] = conf["server"]["tls_key"] = ""
     _section("panel", raw.get("panel"), conf, problems)
+    from .panel import token_url_template
+    for key in ("url", "raw_url"):
+        address = conf["panel"][key]
+        conf["panel"][key] = token_url_template(address)
+        if address and not conf["panel"][key]:
+            problems.append("panel.%s: a token URL must have one token parameter and no other {id} placeholder" % key)
     _section("admin", raw.get("admin"), conf, problems)
     _section("accounts", raw.get("accounts"), conf, problems)
     good = []

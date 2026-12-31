@@ -5,6 +5,7 @@ inbounds (some apps do not work with `mixed`), a `dns-out` outbound, base routin
 domains of the proxies themselves, blocking QUIC, and sizing the observatory/balancer settings from the member count.
 """
 import copy
+import ipaddress
 import re
 
 from .matching import NON_PROXY, dig, match
@@ -26,7 +27,7 @@ DOMESTIC_DOMAINS = [["geosite:private"], ["domain:ir", "geosite:category-ir"]]
 SNIFFING = {"destOverride": ["http", "tls", "quic", "fakedns"], "enabled": True, "routeOnly": False}
 
 KEYS = {"enabled", "when", "dns_out", "split_inbounds", "block_udp_443", "quic_domains", "sniff_override", "route_only", "socks_port", "http_port", "base_rules",
-        "dns", "dedicated_dns", "direct_dns", "sampling", "panel_balancers", "replace_routing", "domain_strategy"}
+        "dns", "fakedns", "dedicated_dns", "direct_dns", "sampling", "panel_balancers", "replace_routing", "domain_strategy"}
 
 
 def _int(v):
@@ -72,6 +73,17 @@ def check_output(raw):
             if dns.get("servers_at", "replace") not in ("replace", "first", "last"):
                 p.append('output.dns.servers_at: must be "replace", "first" or "last"')
     dd = raw.get("dedicated_dns")
+    fake = raw.get("fakedns", False)
+    if not isinstance(fake, (bool, dict)):
+        p.append("output.fakedns: must be true, false or a pool object")
+    elif isinstance(fake, dict) and fake:
+        try:
+            pool = ipaddress.ip_network(fake.get("ipPool", "198.18.0.0/15"), strict=True)
+            size = fake.get("poolSize", 65535)
+            if not _int(size) or not 0 < size < pool.num_addresses:
+                raise ValueError()
+        except (ValueError, TypeError):
+            p.append("output.fakedns: enter a valid CIDR and a positive poolSize smaller than the address pool")
     if dd is not None and not (isinstance(dd, bool) or (isinstance(dd, dict) and isinstance(dd.get("ip", "x"), str)
                                                         and ("ips" not in dd or strings(dd["ips"])))):
         p.append('output.dedicated_dns: must be true, false or {"ips": ["..."], "tag": "..."}')
@@ -148,6 +160,45 @@ def _ensure_outbound(cfg, tag, ob):
         obs.append(ob)
 
 
+def _is_fakedns_server(server):
+    return server == "fakedns" or (isinstance(server, dict) and server.get("address") == "fakedns")
+
+
+def _add_fakedns_server(dns):
+    servers = dns.get("servers")
+    servers = list(servers) if isinstance(servers, list) else []
+    if not any(_is_fakedns_server(s) for s in servers):
+        first_generic = next((i for i, s in enumerate(servers)
+                              if not isinstance(s, dict) or not s.get("domains")), len(servers))
+        servers.insert(first_generic, "fakedns")
+    dns["servers"] = servers
+
+
+def finalize_fakedns(cfg):
+    """Keep the FakeDNS pool and resolver together in generated configs."""
+    dns = cfg.get("dns")
+    pool = cfg.get("fakedns")
+    if isinstance(pool, (dict, list)) and pool:
+        if not isinstance(dns, dict):
+            cfg["dns"] = dns = {}
+        _add_fakedns_server(dns)
+        return
+    servers = dns.get("servers") if isinstance(dns, dict) else None
+    if "fakedns" in cfg or not isinstance(servers, list):
+        return
+    if not any(_is_fakedns_server(s) for s in servers):
+        return
+    ipv4 = {"ipPool": "198.18.0.0/15", "poolSize": 65535}
+    ipv6 = {"ipPool": "2001:2::/48", "poolSize": 65535}
+    strategy = dns.get("queryStrategy")
+    if strategy == "UseIPv4":
+        cfg["fakedns"] = ipv4
+    elif strategy == "UseIPv6":
+        cfg["fakedns"] = ipv6
+    else:
+        cfg["fakedns"] = [dict(ipv4, poolSize=32768), dict(ipv6, poolSize=32768)]
+
+
 def apply_output(cfg, out, ours):
     """`ours` is True for configs built by a group (their balancers and observatory are ours; the panel's are not)."""
     routing = cfg.get("routing") if isinstance(cfg.get("routing"), dict) else {}
@@ -217,13 +268,25 @@ def apply_output(cfg, out, ours):
             servers[at:at] = made
             dns["servers"] = servers
 
+    fake = out.get("fakedns", False)
+    use_fake = fake is True or isinstance(fake, dict)
+    if use_fake:
+        if dns is None:
+            cfg["dns"] = dns = {}
+        _add_fakedns_server(dns)
+        if fake and isinstance(fake, dict):
+            cfg["fakedns"] = {"ipPool": fake.get("ipPool", "198.18.0.0/15"), "poolSize": fake.get("poolSize", 65535)}
+
     rules = routing.get("rules") if isinstance(routing.get("rules"), list) else []
     if out.get("replace_routing"):
         rules = [r for r in rules if isinstance(r, dict) and ("balancerTag" in r or r.get("_keep"))]  # balancer rules and rules a chain made stay
     head = []
-    use_dns_out = bool(out.get("dns_out")) and dns is not None and bool(dns.get("servers"))
+    use_dns_out = (use_fake or out.get("dns_out")) and dns is not None and bool(dns.get("servers"))
     if use_dns_out:
-        head.append({"type": "field", "inboundTag": ["socks"], "port": "53", "outboundTag": "dns-out"})
+        inbound_tags = ["socks"] if not use_fake or out.get("split_inbounds") else [
+            i["tag"] for i in cfg.get("inbounds") or [] if isinstance(i, dict) and i.get("tag")]
+        if inbound_tags:
+            head.append({"type": "field", "inboundTag": inbound_tags, "port": "53", "outboundTag": "dns-out"})
     br = out.get("base_rules")
     if br:
         if dd_tags:
@@ -269,6 +332,20 @@ def apply_output(cfg, out, ours):
             {"listen": "127.0.0.1", "port": http, "protocol": "http", "tag": "http",
              "settings": {}, "sniffing": copy.deepcopy(sniffing)},
         ]
+
+
+    if use_fake:
+        for inbound in cfg.get("inbounds") or []:
+            if not isinstance(inbound, dict):
+                continue
+            sniff = inbound.get("sniffing")
+            if not isinstance(sniff, dict):
+                inbound["sniffing"] = sniff = {}
+            overrides = sniff.get("destOverride")
+            overrides = list(overrides) if isinstance(overrides, list) else []
+            if "fakedns" not in overrides and "fakedns+others" not in overrides:
+                overrides.append("fakedns")
+            sniff.update(enabled=True, destOverride=overrides, routeOnly=False)
 
 
 def run(configs, out, params, ours_ids):

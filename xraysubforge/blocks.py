@@ -111,6 +111,15 @@ def cipher_value(item):
     return ":".join(names) if names and all(re.fullmatch(r"[A-Z0-9_]+", n) for n in names) else None
 
 
+def copy_targets(config, blocks):
+    """Block IDs that request their own copy of this config."""
+    from .matching import match
+    for block in blocks.get("list", []):
+        if block.get("enabled", True) and block.get("type") != "drop":
+            if any(w.get("_copy") and match(w, config) for w in block.get("kinds", [])):
+                yield PREFIX + block["id"]
+
+
 def _check_block(b, where):
     p = []
     for k in b:
@@ -308,10 +317,16 @@ def compile_blocks(raw):
             continue
 
         kinds = list(b.get("kinds") or [])
-        claim = {"all": [{"any": kinds}, {"not": {"any": list(taken)}}]} if taken else {"any": kinds}
+        copies = [w for w in kinds if w.get("_copy") and b.get("type") != "drop"]
+        originals = [w for w in kinds if w not in copies]
+        claim = {"all": [{"any": originals}, {"block_copy.id": {"exists": False}}]}
+        if taken:
+            claim["all"].append({"not": {"any": list(taken)}})
+        if copies:
+            claim = {"any": [claim, {"block_copy.id": PREFIX + bid}]}
         everything += kinds
         if b.get("type", "list") != "balancer":     # balancers share; list, WARP and drop blocks reserve
-            taken += kinds
+            taken += originals
         rank = len(out["order"]) + 1
         s, btype, gid = b.get("settings") or {}, b.get("type", "list"), PREFIX + bid
         not_ours = {"made_by": {"exists": False}}       # a config of the panel, not one a group or chain built
